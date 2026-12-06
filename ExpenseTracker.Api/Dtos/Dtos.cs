@@ -12,3 +12,7 @@ public record ExpenseRequest(
 public record ExpenseResponse(
     int Id, decimal Amount, DateOnly Date, string Description,
     int CategoryId, string CategoryName);
+
+public record MonthlyTotal(int Month, decimal Total);
+
+public record BudgetDto(decimal? MonthlyBudget);
