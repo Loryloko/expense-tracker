@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { api, setToken } from "./api";
+import { api, setToken } from "../../api/api";
 
 type Props = { onLogin: () => void };
 

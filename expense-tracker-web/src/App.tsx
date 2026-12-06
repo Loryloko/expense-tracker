@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { getToken, setToken } from "./api";
-import AuthPage from "./AuthPage";
-import ExpensesPage from "./ExpensesPage";
+import { getToken, setToken } from "./api/api";
+import AuthPage from "./features/auth/AuthPage";
+import ExpensesPage from "./features/expenses/ExpensesPage";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!getToken());
