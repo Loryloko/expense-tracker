@@ -1,0 +1,94 @@
+@host = http://localhost:5008
+
+### Crea categoria
+POST {{host}}/api/categories
+Content-Type: application/json
+
+{ "name": "Cibo" }
+
+### Crea spesa
+POST {{host}}/api/expenses
+Content-Type: application/json
+
+{ "amount": 12.50, "date": "2026-12-06", "description": "Pizza", "categoryId": 1 }
+
+### Lista spese di dicembre
+GET {{host}}/api/expenses?year=2026&month=12
+
+### Elimina spesa
+DELETE {{host}}/api/expenses/2
+
+### Registrazione
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "mario@test.it", "password": "password123" }
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "mario@test.it", "password": "password123" }
+
+### Login
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "mario@test.it", "password": "password123" }
+
+### Crea categoria
+POST {{host}}/api/categories
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{ "name": "Cibo" }
+
+### Lista spese
+GET {{host}}/api/expenses
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 1. Senza token (deve dare 401)
+GET {{host}}/api/expenses
+
+### 2. Login Mario
+# @name loginMario
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "mario@test.it", "password": "password123" }
+
+### 3. Mario: crea categoria
+POST {{host}}/api/categories
+Content-Type: application/json
+Authorization: Bearer {{loginMario.response.body.$.token}}
+
+{ "name": "Cibo" }
+
+### 4. Mario: crea spesa (usa l'id della categoria appena creata)
+POST {{host}}/api/expenses
+Content-Type: application/json
+Authorization: Bearer {{loginMario.response.body.$.token}}
+
+{ "amount": 12.50, "date": "2026-12-06", "description": "Pizza", "categoryId": 5 }
+
+### 5. Mario: lista spese (deve vedere la pizza)
+GET {{host}}/api/expenses
+Authorization: Bearer {{loginMario.response.body.$.token}}
+
+### 6. Registra Anna
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "anna@test.it", "password": "password123" }
+
+### 7. Login Anna
+# @name loginAnna
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "anna@test.it", "password": "password123" }
+
+### 8. Anna: lista spese (deve essere vuota: [])
+GET {{host}}/api/expenses
+Authorization: Bearer {{loginAnna.response.body.$.token}}
