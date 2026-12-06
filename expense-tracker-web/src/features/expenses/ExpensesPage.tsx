@@ -9,6 +9,7 @@ import ExpenseTable from "./ExpenseTable";
 import CategoryPieChart from "../stats/CategoryPieChart";
 import MonthlyBarChart from "../stats/MonthlyBarChart";
 import BudgetPanel from "../budget/BudgetPanel";
+import { downloadCsv, expensesToCsv } from "../../utils/csv";
 
 export default function ExpensesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -119,6 +120,17 @@ export default function ExpensesPage() {
         categoryId={filterCategory}
         onCategoryChange={setFilterCategory}
       />
+      
+      <button
+        type="button"
+        disabled={expenses.length === 0}
+        onClick={() =>
+          downloadCsv(`spese-${month || "tutti"}.csv`, expensesToCsv(expenses))
+        }
+      >
+        Esporta CSV
+      </button>
+
       <ExpenseTable
         expenses={expenses}
         onEdit={setEditing}
