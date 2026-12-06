@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getToken, setToken } from "./api";
 import AuthPage from "./AuthPage";
+import ExpensesPage from "./ExpensesPage";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!getToken());
@@ -18,6 +19,7 @@ export default function App() {
       >
         Esci
       </button>
+      <ExpensesPage />
     </div>
   );
 }

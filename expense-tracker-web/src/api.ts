@@ -19,6 +19,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     },
   });
 
+  if (res.status === 401 && token) {
+    setToken(null);
+    window.location.reload();
+    throw new Error("Sessione scaduta");
+  }
+  
   if (!res.ok) {
     const message = await res.text();
     throw new Error(message || `Errore ${res.status}`);
