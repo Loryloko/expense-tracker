@@ -1,0 +1,18 @@
+services:
+  api:
+    build: ./ExpenseTracker.Api
+    environment:
+      Jwt__Key: ${JWT_KEY}
+      ConnectionStrings__Default: Data Source=/data/expenses.db
+    volumes:
+      - api-data:/data
+
+  web:
+    build: ./expense-tracker-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  api-data:
