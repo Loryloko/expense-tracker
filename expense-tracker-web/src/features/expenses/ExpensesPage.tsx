@@ -8,6 +8,7 @@ import ExpenseForm from "./ExpenseForm";
 import ExpenseTable from "./ExpenseTable";
 import CategoryPieChart from "../stats/CategoryPieChart";
 import MonthlyBarChart from "../stats/MonthlyBarChart";
+import BudgetPanel from "../budget/BudgetPanel";
 
 export default function ExpensesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -109,6 +110,7 @@ export default function ExpensesPage() {
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
+      <BudgetPanel month={month} refreshKey={refresh} />
       <h2>Spese</h2>
       <ExpenseFilters
         categories={categories}
