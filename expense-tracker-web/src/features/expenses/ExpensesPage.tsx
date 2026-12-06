@@ -1,12 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../api/api";
-import type { Category, Expense } from "../../types/types";
-
-const euro = (n: number) =>
-  n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
-
-// "sv-SE" restituisce la data locale nel formato AAAA-MM-GG
-const today = () => new Date().toLocaleDateString("sv-SE");
+import type { Category, Expense, ExpenseInput } from "../../types/types";
+import { today } from "../../utils/format";
+import CategoryForm from "../categories/CategoryForm";
+import ExpenseFilters from "./ExpenseFilters";
+import ExpenseForm from "./ExpenseForm";
+import ExpenseTable from "./ExpenseTable";
 
 export default function ExpensesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -14,17 +13,9 @@ export default function ExpensesPage() {
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  // filtri
   const [month, setMonth] = useState(today().slice(0, 7));
   const [filterCategory, setFilterCategory] = useState("");
-
-  // form
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [newCategory, setNewCategory] = useState("");
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(today());
-  const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [editing, setEditing] = useState<Expense | null>(null);
 
   function showError(err: unknown) {
     setError(err instanceof Error ? err.message : "Errore sconosciuto");
@@ -58,55 +49,36 @@ export default function ExpensesPage() {
     setRefresh((r) => r + 1);
   }
 
-  function resetForm() {
-    setEditingId(null);
-    setAmount("");
-    setDescription("");
-    setDate(today());
-  }
-
-  function startEdit(e: Expense) {
-    setEditingId(e.id);
-    setAmount(String(e.amount));
-    setDate(e.date);
-    setDescription(e.description);
-    setCategoryId(String(e.categoryId));
-  }
-
-  async function addCategory(e: FormEvent) {
-    e.preventDefault();
+  async function addCategory(name: string): Promise<boolean> {
     setError("");
     try {
       await api("/api/categories", {
         method: "POST",
-        body: JSON.stringify({ name: newCategory }),
+        body: JSON.stringify({ name }),
       });
-      setNewCategory("");
       reload();
+      return true;
     } catch (err) {
       showError(err);
+      return false;
     }
   }
 
-  async function saveExpense(e: FormEvent) {
-    e.preventDefault();
+  async function saveExpense(data: ExpenseInput): Promise<boolean> {
     setError("");
-    const body = JSON.stringify({
-      amount: Number(amount),
-      date,
-      description,
-      categoryId: Number(categoryId),
-    });
+    const body = JSON.stringify(data);
     try {
-      if (editingId === null) {
+      if (editing === null) {
         await api("/api/expenses", { method: "POST", body });
       } else {
-        await api(`/api/expenses/${editingId}`, { method: "PUT", body });
+        await api(`/api/expenses/${editing.id}`, { method: "PUT", body });
       }
-      resetForm();
+      setEditing(null);
       reload();
+      return true;
     } catch (err) {
       showError(err);
+      return false;
     }
   }
 
@@ -114,140 +86,40 @@ export default function ExpensesPage() {
     setError("");
     try {
       await api(`/api/expenses/${id}`, { method: "DELETE" });
-      if (editingId === id) resetForm();
+      if (editing?.id === id) setEditing(null);
       reload();
     } catch (err) {
       showError(err);
     }
   }
 
-  const total = expenses.reduce((sum, e) => sum + e.amount, 0);
-
   return (
     <div>
-      <h2>Nuova categoria</h2>
-      <form onSubmit={addCategory}>
-        <input
-          placeholder="Nome categoria"
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value)}
-          required
-        />
-        <button type="submit">Aggiungi</button>
-      </form>
+      <CategoryForm onAdd={addCategory} />
 
-      <h2>{editingId === null ? "Nuova spesa" : "Modifica spesa"}</h2>
-      {categories.length === 0 ? (
-        <p>Crea prima una categoria.</p>
-      ) : (
-        <form onSubmit={saveExpense}>
-          <input
-            type="number"
-            step="0.01"
-            min="0.01"
-            placeholder="Importo"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-          />
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-          />
-          <input
-            placeholder="Descrizione"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-          />
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            required
-          >
-            <option value="" disabled>
-              Categoria
-            </option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <button type="submit">
-            {editingId === null ? "Aggiungi spesa" : "Salva modifiche"}
-          </button>
-          {editingId !== null && (
-            <button type="button" onClick={resetForm}>
-              Annulla
-            </button>
-          )}
-        </form>
-      )}
+      <ExpenseForm
+        key={editing?.id ?? "new"}
+        categories={categories}
+        editing={editing}
+        onSubmit={saveExpense}
+        onCancel={() => setEditing(null)}
+      />
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
       <h2>Spese</h2>
-      <div>
-        <input
-          type="month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-        />
-        <button type="button" onClick={() => setMonth("")}>
-          Tutti i mesi
-        </button>
-        <select
-          value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-        >
-          <option value="">Tutte le categorie</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {expenses.length === 0 ? (
-        <p>Nessuna spesa per i filtri scelti.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Descrizione</th>
-              <th>Categoria</th>
-              <th>Importo</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenses.map((e) => (
-              <tr key={e.id}>
-                <td>{e.date}</td>
-                <td>{e.description}</td>
-                <td>{e.categoryName}</td>
-                <td>{euro(e.amount)}</td>
-                <td>
-                  <button onClick={() => startEdit(e)}>Modifica</button>
-                  <button onClick={() => deleteExpense(e.id)}>Elimina</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={3}>Totale</td>
-              <td>{euro(total)}</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      )}
+      <ExpenseFilters
+        categories={categories}
+        month={month}
+        onMonthChange={setMonth}
+        categoryId={filterCategory}
+        onCategoryChange={setFilterCategory}
+      />
+      <ExpenseTable
+        expenses={expenses}
+        onEdit={setEditing}
+        onDelete={deleteExpense}
+      />
     </div>
   );
 }

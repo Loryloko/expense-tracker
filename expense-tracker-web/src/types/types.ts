@@ -11,3 +11,10 @@ export type Expense = {
   categoryId: number;
   categoryName: string;
 };
+
+export type ExpenseInput = {
+  amount: number;
+  date: string;
+  description: string;
+  categoryId: number;
+};
