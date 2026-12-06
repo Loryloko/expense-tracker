@@ -6,6 +6,8 @@ import CategoryForm from "../categories/CategoryForm";
 import ExpenseFilters from "./ExpenseFilters";
 import ExpenseForm from "./ExpenseForm";
 import ExpenseTable from "./ExpenseTable";
+import CategoryPieChart from "../stats/CategoryPieChart";
+import MonthlyBarChart from "../stats/MonthlyBarChart";
 
 export default function ExpensesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -119,6 +121,15 @@ export default function ExpensesPage() {
         expenses={expenses}
         onEdit={setEditing}
         onDelete={deleteExpense}
+      />
+
+      <h2>Statistiche</h2>
+      <h3>Spese per categoria (secondo i filtri)</h3>
+      <CategoryPieChart expenses={expenses} />
+      <h3>Totale per mese</h3>
+      <MonthlyBarChart
+        year={month ? Number(month.slice(0, 4)) : new Date().getFullYear()}
+        refreshKey={refresh}
       />
     </div>
   );
