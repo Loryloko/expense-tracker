@@ -36,9 +36,8 @@ public static class DemoSeeder
             {
                 for (var i = 1; i <= 3; i++)
                 {
-                    var date = firstDay.AddDays(random.Next(0, 27));
-                    if (date > today) date = today;
-
+                    var maxDay = m == 0 ? Math.Max(today.Day - 1, 0) : 27;
+                    var date = firstDay.AddDays(random.Next(0, maxDay + 1));
                     expenses.Add(new Expense
                     {
                         UserId = user.Id,
