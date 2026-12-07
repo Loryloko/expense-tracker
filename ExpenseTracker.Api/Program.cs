@@ -36,7 +36,12 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+
+    // I dati demo si creano solo se SEED_DEMO=true
+    if (app.Configuration.GetValue<bool>("SEED_DEMO"))
+        await DemoSeeder.SeedAsync(db);
 }
 
 // Configure the HTTP request pipeline.
@@ -47,6 +52,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors();
 
+app.UseDefaultFiles();
+
+app.UseStaticFiles();
+
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
@@ -54,6 +63,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
