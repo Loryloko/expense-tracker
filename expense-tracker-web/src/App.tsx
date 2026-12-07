@@ -9,16 +9,19 @@ export default function App() {
   if (!loggedIn) return <AuthPage onLogin={() => setLoggedIn(true)} />;
 
   return (
-    <div>
-      <h1>Expense Tracker</h1>
-      <button
-        onClick={() => {
-          setToken(null);
-          setLoggedIn(false);
-        }}
-      >
-        Esci
-      </button>
+    <div className="container">
+      <header className="app-header">
+        <h1>Expense Tracker</h1>
+        <button
+          className="secondary"
+          onClick={() => {
+            setToken(null);
+            setLoggedIn(false);
+          }}
+        >
+          Esci
+        </button>
+      </header>
       <ExpensesPage />
     </div>
   );

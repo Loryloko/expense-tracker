@@ -99,52 +99,63 @@ export default function ExpensesPage() {
 
   return (
     <div>
-      <CategoryForm onAdd={addCategory} />
+      <section className="card">
+        <CategoryForm onAdd={addCategory} />
+      </section>
 
-      <ExpenseForm
-        key={editing?.id ?? "new"}
-        categories={categories}
-        editing={editing}
-        onSubmit={saveExpense}
-        onCancel={() => setEditing(null)}
-      />
+      <section className="card">
+        <ExpenseForm
+          key={editing?.id ?? "new"}
+          categories={categories}
+          editing={editing}
+          onSubmit={saveExpense}
+          onCancel={() => setEditing(null)}
+        />
+        {error && <p className="error">{error}</p>}
+      </section>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      <section className="card">
+        <BudgetPanel month={month} refreshKey={refresh} />
+      </section>
 
-      <BudgetPanel month={month} refreshKey={refresh} />
-      <h2>Spese</h2>
-      <ExpenseFilters
-        categories={categories}
-        month={month}
-        onMonthChange={setMonth}
-        categoryId={filterCategory}
-        onCategoryChange={setFilterCategory}
-      />
-      
-      <button
-        type="button"
-        disabled={expenses.length === 0}
-        onClick={() =>
-          downloadCsv(`spese-${month || "tutti"}.csv`, expensesToCsv(expenses))
-        }
-      >
-        Esporta CSV
-      </button>
+      <section className="card">
+        <h2>Spese</h2>
+        <div className="toolbar">
+          <ExpenseFilters
+            categories={categories}
+            month={month}
+            onMonthChange={setMonth}
+            categoryId={filterCategory}
+            onCategoryChange={setFilterCategory}
+          />
+          <button
+            type="button"
+            className="secondary"
+            disabled={expenses.length === 0}
+            onClick={() =>
+              downloadCsv(`spese-${month || "tutti"}.csv`, expensesToCsv(expenses))
+            }
+          >
+            Esporta CSV
+          </button>
+        </div>
+        <ExpenseTable
+          expenses={expenses}
+          onEdit={setEditing}
+          onDelete={deleteExpense}
+        />
+      </section>
 
-      <ExpenseTable
-        expenses={expenses}
-        onEdit={setEditing}
-        onDelete={deleteExpense}
-      />
-
-      <h2>Statistiche</h2>
-      <h3>Spese per categoria (secondo i filtri)</h3>
-      <CategoryPieChart expenses={expenses} />
-      <h3>Totale per mese</h3>
-      <MonthlyBarChart
-        year={month ? Number(month.slice(0, 4)) : new Date().getFullYear()}
-        refreshKey={refresh}
-      />
+      <section className="card">
+        <h2>Statistiche</h2>
+        <h3>Spese per categoria (secondo i filtri)</h3>
+        <CategoryPieChart expenses={expenses} />
+        <h3>Totale per mese</h3>
+        <MonthlyBarChart
+          year={month ? Number(month.slice(0, 4)) : new Date().getFullYear()}
+          refreshKey={refresh}
+        />
+      </section>
     </div>
   );
 }

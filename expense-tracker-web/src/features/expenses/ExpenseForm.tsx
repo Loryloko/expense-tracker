@@ -83,7 +83,7 @@ export default function ExpenseForm({
             {editing ? "Salva modifiche" : "Aggiungi spesa"}
           </button>
           {editing && (
-            <button type="button" onClick={onCancel}>
+            <button type="button" className="secondary" onClick={onCancel}>
               Annulla
             </button>
           )}

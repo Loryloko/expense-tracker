@@ -68,7 +68,7 @@ export default function BudgetPanel({ month, refreshKey }: Props) {
         <small> Lascia vuoto e salva per rimuoverlo</small>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {!month ? (
         <p>Seleziona un mese per vedere il budget.</p>
@@ -79,7 +79,7 @@ export default function BudgetPanel({ month, refreshKey }: Props) {
           <p>
             Speso: {euro(spent)} su {euro(budget)} ({Math.round(percent)}%)
           </p>
-          <div style={{ background: "#ddd", height: 16, borderRadius: 8 }}>
+          <div className="progress">
             <div
               style={{
                 width: `${Math.min(percent, 100)}%`,
@@ -90,7 +90,7 @@ export default function BudgetPanel({ month, refreshKey }: Props) {
             />
           </div>
           {exceeded && (
-            <p style={{ color: "red" }}>
+            <p className="error">
               Hai superato il budget di {euro(spent - budget)}.
             </p>
           )}

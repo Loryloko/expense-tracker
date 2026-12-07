@@ -25,30 +25,50 @@ export default function AuthPage({ onLogin }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>{mode === "login" ? "Accedi" : "Registrati"}</h1>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
-      <input
-        type="password"
-        placeholder="Password (min. 8 caratteri)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
-      <button type="submit">{mode === "login" ? "Accedi" : "Crea account"}</button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <button
-        type="button"
-        onClick={() => setMode(mode === "login" ? "register" : "login")}
-      >
-        {mode === "login" ? "Non hai un account? Registrati" : "Hai già un account? Accedi"}
-      </button>
-    </form>
+    <div className="auth-wrap">
+      <form className="card auth-card" onSubmit={handleSubmit}>
+        <h1>Expense Tracker</h1>
+        <h2>{mode === "login" ? "Accedi" : "Registrati"}</h2>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Password (min. 8 caratteri)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <button type="submit">
+          {mode === "login" ? "Accedi" : "Crea account"}
+        </button>
+        {error && <p className="error">{error}</p>}
+        <button
+          type="button"
+          className="link"
+          onClick={() => setMode(mode === "login" ? "register" : "login")}
+        >
+          {mode === "login"
+            ? "Non hai un account? Registrati"
+            : "Hai già un account? Accedi"}
+        </button>
+        {mode === "login" && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              setEmail("demo@demo.it");
+              setPassword("demo1234");
+            }}
+          >
+            Usa l'account demo
+          </button>
+        )}
+      </form>
+    </div>
   );
 }

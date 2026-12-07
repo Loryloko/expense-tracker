@@ -1,0 +1,11 @@
+.error {
+  color: var(--danger);
+}
+
+.progress {
+  background: var(--border);
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 8px 0;
+}

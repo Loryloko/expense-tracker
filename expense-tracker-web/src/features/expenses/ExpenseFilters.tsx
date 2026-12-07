@@ -16,13 +16,13 @@ export default function ExpenseFilters({
   onCategoryChange,
 }: Props) {
   return (
-    <div>
+    <div className="filters">
       <input
         type="month"
         value={month}
         onChange={(e) => onMonthChange(e.target.value)}
       />
-      <button type="button" onClick={() => onMonthChange("")}>
+      <button type="button" className="secondary" onClick={() => onMonthChange("")}>
         Tutti i mesi
       </button>
       <select
