@@ -2,7 +2,7 @@
 
 Applicazione web per tenere traccia delle spese personali, con grafici, budget mensile ed export dei dati.
 
-**Demo online:** _link da aggiungere dopo la pubblicazione_
+**Demo online:** (https://expense-tracker-761o.onrender.com/)
 Utente demo: `demo@demo.it` / `demo1234`
 
 > La demo è su un piano gratuito: se nessuno la visita per un po' va in pausa e il primo caricamento può richiedere circa un minuto. Il database di prova si azzera periodicamente.
